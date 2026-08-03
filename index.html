@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b0f">
+  <title>EVIE AI Assistant</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-backdrop" aria-hidden="true">
+    <img src="assets/wallpaper.jpg" alt="">
+    <div class="mesh"></div>
+    <div class="scanline"></div>
+  </div>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="assets/logo.png" alt="">
+        <div>
+          <strong>EVIE</strong>
+          <span>Enhanced Virtual Intelligent Entity</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Primary">
+        <button class="nav-item active" data-view="dashboard" type="button" aria-label="Dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="chat" type="button" aria-label="Chat">
+          <i data-lucide="message-square-text"></i>
+          <span>Chat</span>
+        </button>
+        <button class="nav-item" data-view="memory" type="button" aria-label="Memory">
+          <i data-lucide="brain"></i>
+          <span>Memory</span>
+        </button>
+        <button class="nav-item" data-view="files" type="button" aria-label="PDF">
+          <i data-lucide="file-text"></i>
+          <span>PDF</span>
+        </button>
+        <button class="nav-item" data-view="vision" type="button" aria-label="Vision">
+          <i data-lucide="image"></i>
+          <span>Vision</span>
+        </button>
+        <button class="nav-item" data-view="search" type="button" aria-label="Search">
+          <i data-lucide="globe-2"></i>
+          <span>Search</span>
+        </button>
+        <button class="nav-item" data-view="voice" type="button" aria-label="Voice">
+          <i data-lucide="mic-2"></i>
+          <span>Voice</span>
+        </button>
+        <button class="nav-item" data-view="automation" type="button" aria-label="Automation">
+          <i data-lucide="workflow"></i>
+          <span>Automation</span>
+        </button>
+        <button class="nav-item" data-view="settings" type="button" aria-label="Settings">
+          <i data-lucide="settings"></i>
+          <span>Settings</span>
+        </button>
+      </nav>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">EVIE AI Assistant</p>
+          <h1 id="greeting">Good evening</h1>
+        </div>
+        <div class="top-actions">
+          <div class="status-pill" title="Server status">
+            <i data-lucide="radio"></i>
+            <span id="serverState">Checking</span>
+          </div>
+          <time class="clock" id="clock" datetime="">--:--</time>
+          <button class="icon-button" id="installApp" type="button" title="Install EVIE" aria-label="Install EVIE">
+            <i data-lucide="download"></i>
+          </button>
+          <button class="icon-button" id="micToggle" type="button" title="Voice input" aria-label="Voice input">
+            <i data-lucide="mic"></i>
+          </button>
+        </div>
+      </header>
+
+      <section class="view active" id="dashboard-view" data-view-panel="dashboard">
+        <div class="metric-grid">
+          <article class="metric-card">
+            <span>CPU</span>
+            <strong id="cpuMetric">--</strong>
+            <small id="cpuDetail">Cores pending</small>
+          </article>
+          <article class="metric-card">
+            <span>RAM</span>
+            <strong id="ramMetric">--</strong>
+            <small id="ramDetail">Memory pending</small>
+          </article>
+          <article class="metric-card">
+            <span>Latency</span>
+            <strong id="latencyMetric">--</strong>
+            <small id="latencyDetail">Local link</small>
+          </article>
+          <article class="metric-card accent">
+            <span>Threat Level</span>
+            <strong id="threatMetric">SAFE</strong>
+            <small>Shield online</small>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="panel activity-panel" aria-labelledby="activityTitle">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">System Pulse</p>
+                <h2 id="activityTitle">Live Activity</h2>
+              </div>
+              <span class="live-dot">Online</span>
+            </div>
+            <canvas id="pulseChart" width="800" height="280" aria-label="Live activity chart"></canvas>
+          </section>
+
+          <section class="panel" aria-labelledby="missionTitle">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Mission</p>
+                <h2 id="missionTitle">Assistant Core</h2>
+              </div>
+            </div>
+            <div class="quick-console" id="miniMessages"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="chat-view" data-view-panel="chat">
+        <section class="chat-panel" aria-labelledby="chatTitle">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Conversation</p>
+              <h2 id="chatTitle">AI Chat</h2>
+            </div>
+            <button class="ghost-button" id="clearChat" type="button">
+              <i data-lucide="trash-2"></i>
+              <span>Clear</span>
+            </button>
+          </div>
+          <div class="messages" id="messages" aria-live="polite"></div>
+          <form class="composer" id="chatForm">
+            <input id="prompt" name="prompt" autocomplete="off" placeholder="Ask EVIE anything...">
+            <button id="send" type="submit">
+              <i data-lucide="send-horizontal"></i>
+              <span>Send</span>
+            </button>
+          </form>
+        </section>
+      </section>
+
+      <section class="view" id="memory-view" data-view-panel="memory">
+        <section class="panel tall-panel" aria-labelledby="memoryTitle">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Long-Term Memory</p>
+              <h2 id="memoryTitle">Memory Vault</h2>
+            </div>
+            <button class="ghost-button" id="exportMemory" type="button">
+              <i data-lucide="download"></i>
+              <span>Export</span>
+            </button>
+          </div>
+          <form class="memory-form" id="memoryForm">
+            <input id="memoryInput" autocomplete="off" placeholder="Store a memory...">
+            <button type="submit">
+              <i data-lucide="plus"></i>
+              <span>Add</span>
+            </button>
+          </form>
+          <div class="memory-list" id="memoryList"></div>
+        </section>
+      </section>
+
+      <section class="view" id="files-view" data-view-panel="files">
+        <section class="panel tall-panel" aria-labelledby="filesTitle">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Documents</p>
+              <h2 id="filesTitle">PDF Reader</h2>
+            </div>
+            <label class="ghost-button file-action" for="pdfInput">
+              <i data-lucide="upload"></i>
+              <span>Open</span>
+            </label>
+            <input id="pdfInput" type="file" accept="application/pdf" hidden>
+          </div>
+          <div class="file-layout">
+            <div class="file-meta" id="pdfMeta">
+              <strong>No PDF loaded</strong>
+              <span>EVIE document bay is idle.</span>
+            </div>
+            <iframe id="pdfFrame" title="PDF preview"></iframe>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="vision-view" data-view-panel="vision">
+        <section class="panel tall-panel" aria-labelledby="visionTitle">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Vision</p>
+              <h2 id="visionTitle">Image Recognition</h2>
+            </div>
+            <label class="ghost-button file-action" for="imageInput">
+              <i data-lucide="scan-eye"></i>
+              <span>Analyze</span>
+            </label>
+            <input id="imageInput" type="file" accept="image/*" hidden>
+          </div>
+          <div class="vision-layout">
+            <div class="image-stage">
+              <img id="imagePreview" alt="">
+              <span id="imageEmpty">No image loaded</span>
+            </div>
+            <div class="analysis-list" id="imageAnalysis"></div>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="search-view" data-view-panel="search">
+        <section class="panel tall-panel" aria-labelledby="searchTitle">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Web</p>
+              <h2 id="searchTitle">Search Console</h2>
+            </div>
+          </div>
+          <form class="search-form" id="searchForm">
+            <input id="searchInput" autocomplete="off" placeholder="Search the web...">
+            <button type="submit">
+              <i data-lucide="search"></i>
+              <span>Search</span>
+            </button>
+          </form>
+          <div class="result-list" id="searchResults"></div>
+        </section>
+      </section>
+
+      <section class="view" id="voice-view" data-view-panel="voice">
+        <section class="panel tall-panel voice-panel" aria-labelledby="voiceTitle">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Voice Assistant</p>
+              <h2 id="voiceTitle">Hey EVIE</h2>
+            </div>
+          </div>
+          <button class="orb-button" id="voiceStart" type="button" aria-label="Start voice mode">
+            <i data-lucide="mic-2"></i>
+          </button>
+          <div class="voice-status" id="voiceStatus">Idle</div>
+          <div class="transcript" id="transcript"></div>
+        </section>
+      </section>
+
+      <section class="view" id="automation-view" data-view-panel="automation">
+        <section class="panel tall-panel" aria-labelledby="automationTitle">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Control</p>
+              <h2 id="automationTitle">Automation Queue</h2>
+            </div>
+          </div>
+          <form class="automation-form" id="automationForm">
+            <select id="automationCommand" aria-label="Automation command">
+              <option value="open-search">Open Search</option>
+              <option value="open-chat">Open Chat</option>
+              <option value="clear-chat">Clear Chat</option>
+              <option value="export-memory">Export Memory</option>
+            </select>
+            <input id="automationNote" autocomplete="off" placeholder="Optional note">
+            <button type="submit">
+              <i data-lucide="plus"></i>
+              <span>Queue</span>
+            </button>
+          </form>
+          <div class="automation-list" id="automationList"></div>
+        </section>
+      </section>
+
+      <section class="view" id="settings-view" data-view-panel="settings">
+        <section class="panel tall-panel" aria-labelledby="settingsTitle">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Core</p>
+              <h2 id="settingsTitle">Settings</h2>
+            </div>
+          </div>
+          <div class="settings-grid">
+            <label class="setting-row">
+              <span>Speech output</span>
+              <input id="speechOutput" type="checkbox">
+            </label>
+            <label class="setting-row">
+              <span>Wake phrase</span>
+              <input id="wakePhrase" type="checkbox">
+            </label>
+            <label class="setting-row">
+              <span>Local persistence</span>
+              <input id="localPersistence" type="checkbox" checked disabled>
+            </label>
+          </div>
+          <div class="danger-zone">
+            <button class="ghost-button danger" id="resetApp" type="button">
+              <i data-lucide="rotate-ccw"></i>
+              <span>Reset EVIE</span>
+            </button>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
